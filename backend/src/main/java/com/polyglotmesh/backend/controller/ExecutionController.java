@@ -1,0 +1,60 @@
+package com.polyglotmesh.backend.controller;
+
+import com.polyglotmesh.backend.model.ExecutionRequest;
+import com.polyglotmesh.backend.model.ExecutionResponse;
+import com.polyglotmesh.backend.service.ExecutionService;
+import com.polyglotmesh.backend.validation.ExecutionValidator;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api")
+public class ExecutionController {
+
+    private final ExecutionService executionService;
+
+    public ExecutionController(ExecutionService executionService) {
+        this.executionService = executionService;
+    }
+
+    @PostMapping("/execute")
+    public ResponseEntity<ExecutionResponse> execute(
+            @RequestBody ExecutionRequest request) {
+
+        String validationError = ExecutionValidator.validate(request);
+
+        if (validationError != null) {
+            return ResponseEntity.badRequest().body(
+                new ExecutionResponse(null, validationError, false, 0)
+            );
+        }
+
+        long startTime = System.nanoTime();
+
+        try {
+            String output = executionService.execute(
+                request.getLanguage(),
+                request.getCode()
+            );
+
+            long executionTimeMs =
+                (System.nanoTime() - startTime) / 1_000_000;
+
+            return ResponseEntity.ok(
+                new ExecutionResponse(output, null, true, executionTimeMs)
+            );
+
+        } catch (Exception e) {
+
+            long executionTimeMs =
+                (System.nanoTime() - startTime) / 1_000_000;
+
+            return ResponseEntity.badRequest().body(
+                new ExecutionResponse(
+                    null, e.getMessage(), false, executionTimeMs
+                )
+            );
+        }
+    }
+}
