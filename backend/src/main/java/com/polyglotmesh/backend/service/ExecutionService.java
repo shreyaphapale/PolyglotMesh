@@ -1,3 +1,4 @@
+
 package com.polyglotmesh.backend.service;
 
 import org.graalvm.polyglot.Context;
@@ -25,7 +26,8 @@ public class ExecutionService {
             );
         }
 
-        String selectedLanguage = language.toLowerCase(Locale.ROOT).trim();
+        String selectedLanguage =
+                language.toLowerCase(Locale.ROOT).trim();
 
         if (!SUPPORTED_LANGUAGES.contains(selectedLanguage)) {
             throw new IllegalArgumentException(
@@ -41,8 +43,10 @@ public class ExecutionService {
         ByteArrayOutputStream errors = new ByteArrayOutputStream();
 
         try (
-                PrintStream out = new PrintStream(output, true, StandardCharsets.UTF_8);
-                PrintStream err = new PrintStream(errors, true, StandardCharsets.UTF_8);
+                PrintStream out = new PrintStream(
+                        output, true, StandardCharsets.UTF_8);
+                PrintStream err = new PrintStream(
+                        errors, true, StandardCharsets.UTF_8);
                 Context context = Context.newBuilder(selectedLanguage)
                         .allowAllAccess(false)
                         .allowHostAccess(HostAccess.NONE)
@@ -55,7 +59,8 @@ public class ExecutionService {
         ) {
             Value result = context.eval(selectedLanguage, code);
 
-            String consoleOutput = output.toString(StandardCharsets.UTF_8);
+            String consoleOutput =
+                    output.toString(StandardCharsets.UTF_8);
 
             if (!consoleOutput.isBlank()) {
                 return consoleOutput;
@@ -68,7 +73,9 @@ public class ExecutionService {
             return "Code executed successfully. No output.";
 
         } catch (Exception exception) {
-            String errorOutput = errors.toString(StandardCharsets.UTF_8);
+
+            String errorOutput =
+                    errors.toString(StandardCharsets.UTF_8);
 
             if (!errorOutput.isBlank()) {
                 return "Execution error: " + errorOutput;
