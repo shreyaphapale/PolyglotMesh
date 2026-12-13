@@ -7,26 +7,37 @@ export const API_ENDPOINTS = {
 };
 
 export async function executeCode(language, code) {
-  const response = await fetch(API_ENDPOINTS.execute, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ language, code }),
-  });
+  try {
+    const response = await fetch(API_ENDPOINTS.execute, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ language, code }),
+    });
 
-  const data = await response.json();
+    const data = await response.json();
 
-  if (!response.ok) {
+    if (!response.ok) {
+      throw new Error(
+        data.message || "Execution request failed"
+      );
+    }
+
+    return data;
+  } catch (error) {
+    console.error("PolyglotMesh API error:", error);
     throw new Error(
-      data.message || "Code execution request failed."
+      error.message || "Unable to connect to backend"
     );
   }
-
-  return data;
 }
 
 export async function checkBackendHealth() {
-  const response = await fetch(API_ENDPOINTS.health);
-  return response.ok;
+  try {
+    const response = await fetch(API_ENDPOINTS.health);
+    return response.ok;
+  } catch {
+    return false;
+  }
 }
