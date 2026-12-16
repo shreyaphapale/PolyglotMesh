@@ -5,14 +5,14 @@ import "./index.css";
 const API_BASE_URL = "http://localhost:8080/api";
 
 const starterCode = {
-  python: 'print("Hello, PolyglotMesh!")\n\nname = "Developer"\nprint("Welcome,", name)',
-  javascript: 'console.log("Hello, PolyglotMesh!");\n\nconst name = "Developer";\nconsole.log("Welcome,", name);',
+  python: 'print("Welcome to PolyglotMesh!")\nprint("Code. Run. Repeat.")',
+  javascript: 'console.log("Welcome to PolyglotMesh!");\nconsole.log("Code. Run. Repeat.");',
 };
 
 function App() {
   const [language, setLanguage] = useState("python");
   const [code, setCode] = useState(starterCode.python);
-  const [output, setOutput] = useState("Your program output will appear here.");
+  const [output, setOutput] = useState('Welcome to PolyglotMesh!\nCode. Run. Repeat.');
   const [isRunning, setIsRunning] = useState(false);
   const [backendStatus, setBackendStatus] = useState("Checking...");
   const [executionState, setExecutionState] = useState("Ready");
@@ -30,10 +30,10 @@ function App() {
     }
   }
 
-  function handleLanguageChange(event) {
-    const selected = event.target.value;
-    setLanguage(selected);
-    setCode(starterCode[selected]);
+  function changeLanguage(nextLanguage) {
+    if (!starterCode[nextLanguage]) return;
+    setLanguage(nextLanguage);
+    setCode(starterCode[nextLanguage]);
     setOutput("Ready to execute your code.");
     setExecutionState("Ready");
   }
@@ -52,28 +52,18 @@ function App() {
     try {
       const response = await fetch(`${API_BASE_URL}/execute`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          language,
-          code,
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ language, code }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.message || data.error || "Execution request failed."
-        );
+        throw new Error(data.message || data.error || "Execution request failed.");
       }
 
       const result =
-        data.output ??
-        data.result ??
-        data.message ??
-        JSON.stringify(data, null, 2);
+        data.output ?? data.result ?? data.message ?? JSON.stringify(data, null, 2);
 
       setOutput(String(result));
       setExecutionState("Completed");
@@ -83,10 +73,7 @@ function App() {
         `Unable to execute code.\n\n${error.message}\n\nCheck that your Spring Boot backend is running on port 8080.`
       );
       setExecutionState("Error");
-
-      if (error instanceof TypeError) {
-        setBackendStatus("Offline");
-      }
+      if (error instanceof TypeError) setBackendStatus("Offline");
     } finally {
       setIsRunning(false);
     }
@@ -107,200 +94,132 @@ function App() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-icon">ϟ</div>
-          <div>
-            <h2>PolyglotMesh</h2>
-            <span>CODE PLAYGROUND</span>
-          </div>
-        </div>
+        <a className="brand" href="#home">
+          <span className="brand-mark">{"</>"}</span>
+          <span>Polyglot<span className="brand-purple">Mesh</span></span>
+        </a>
 
-        <div className="sidebar-section">
-          <p className="sidebar-heading">WORKSPACE</p>
-          <a className="nav-link active" href="#editor">
-            <span>▦</span> Code Editor
-          </a>
-          <a className="nav-link" href="#output">
-            <span>⌘</span> Output Console
-          </a>
-        </div>
+        <nav className="side-nav">
+          <a className="nav-link active" href="#home"><span>⌂</span> Home</a>
+          <a className="nav-link" href="#workspace"><span>▦</span> Dashboard</a>
+          <a className="nav-link" href="#output"><span>◷</span> History</a>
+          <a className="nav-link" href="#settings"><span>⚙</span> Settings</a>
+        </nav>
 
-        <div className="sidebar-status">
-          <p className="sidebar-heading">SYSTEM STATUS</p>
-          <div className="status-line">
-            <span
-              className={`status-dot ${
-                backendStatus === "Online" ? "online" : ""
-              }`}
-            />
-            <span>Backend {backendStatus}</span>
-          </div>
-          <button className="refresh-status" onClick={checkBackend}>
-            ↻ Check connection
-          </button>
+        <div className="sidebar-promo">
+          <div className="promo-rocket">🚀</div>
+          <strong>Build. Run. Explore.</strong>
+          <span>any language!</span>
         </div>
 
         <div className="sidebar-bottom">
-          <div className="sidebar-avatar">PM</div>
-          <div>
-            <strong>Developer Workspace</strong>
-            <span>Personal coding space</span>
-          </div>
+          <span className={`status-dot ${backendStatus === "Online" ? "online" : ""}`} />
+          <span>Backend {backendStatus}</span>
+          <button onClick={checkBackend} title="Check backend">↻</button>
         </div>
       </aside>
 
-      <main className="main-area">
+      <main className="main-area" id="home">
         <header className="topbar">
-          <div>
-            <span className="breadcrumb">Workspace /</span>
-            <strong> Code Playground</strong>
-          </div>
-          <div className="topbar-right">
-            <span className="topbar-label">Online Code Execution Platform</span>
-            <div className="profile-circle">S</div>
+          <span className="topbar-path">Workspace <span>/</span> Home</span>
+          <div className="topbar-actions">
+            <span className="theme-symbol">☼</span>
+            <span className="profile-circle">S</span>
           </div>
         </header>
 
-        <section className="page-content">
-          <div className="welcome-section">
-            <div className="eyebrow">DEVELOPER WORKSPACE</div>
-            <h1>Build. Run. Create.</h1>
-            <p>
-              Write, experiment, and execute code in one simple workspace.
-            </p>
-          </div>
-
-          <div className="stats-grid">
-            <div className="stat-card">
-              <span className="stat-icon">{"{ }"}</span>
-              <div>
-                <strong>02</strong>
-                <span>Supported languages</span>
+        <div className="page-content">
+          <section className="hero-section">
+            <div className="hero-copy">
+              <span className="hero-kicker">MULTILINGUAL CODE EXECUTION PLATFORM</span>
+              <h1>Polyglot<span>Mesh</span></h1>
+              <h2>Multilingual Code Execution Platform</h2>
+              <p>Write. Run. Explore — in multiple programming languages,<br className="desktop-break" /> all in one place.</p>
+              <div className="hero-buttons">
+                <a className="primary-link" href="#workspace">Start Coding <span>➜</span></a>
+                <a className="outline-link" href="#workspace">View Dashboard</a>
               </div>
             </div>
 
-            <div className="stat-card">
-              <span className="stat-icon">ϟ</span>
-              <div>
-                <strong>Instant</strong>
-                <span>Code execution</span>
+            <div className="hero-art" aria-label="Glowing digital globe illustration">
+              <div className="orbit orbit-one" />
+              <div className="orbit orbit-two" />
+              <div className="globe">
+                <div className="globe-longitude" />
+                <div className="globe-latitude" />
+                <div className="globe-shine" />
               </div>
+              <div className="language-float python-float"><b>🐍</b> Python</div>
+              <div className="language-float java-float"><b>☕</b> Java</div>
+              <div className="language-float js-float"><b>JS</b> JavaScript</div>
+              <div className="more-float">and more...</div>
+            </div>
+          </section>
+
+          <section className="workspace-panel" id="workspace">
+            <div className="language-tabs">
+              <button className={language === "python" ? "language-tab selected" : "language-tab"} onClick={() => changeLanguage("python")}>
+                <span>🐍</span> Python
+              </button>
+              <button className="language-tab disabled-tab" disabled title="Java execution is not enabled in the current backend">
+                <span>☕</span> Java
+              </button>
+              <button className={language === "javascript" ? "language-tab selected" : "language-tab"} onClick={() => changeLanguage("javascript")}>
+                <span className="js-icon">JS</span> JavaScript
+              </button>
+              <span className="more-languages">More⌄</span>
+              <button className="clear-button" onClick={clearEditor}>▤ Clear</button>
             </div>
 
-            <div className="stat-card">
-              <span className="stat-icon">◉</span>
-              <div>
-                <strong>{backendStatus}</strong>
-                <span>Backend status</span>
-              </div>
-            </div>
-          </div>
-
-          <section className="workspace-grid">
-            <div className="panel editor-panel" id="editor">
-              <div className="panel-header">
-                <div>
-                  <span className="panel-kicker">YOUR CODING SPACE</span>
-                  <h2>Code Editor</h2>
+            <div className="editor-output-grid">
+              <section className="editor-area">
+                <div className="editor-titlebar">
+                  <span className="line-dots"><i /><i /><i /></span>
+                  <span>{language === "python" ? "main.py" : "main.js"}</span>
+                  <span className="editor-language">{language}</span>
                 </div>
-
-                <div className="language-control">
-                  <label htmlFor="language">Language</label>
-                  <select
-                    id="language"
-                    value={language}
-                    onChange={handleLanguageChange}
-                  >
-                    <option value="python">Python</option>
-                    <option value="javascript">JavaScript</option>
-                  </select>
+                <div className="code-wrap">
+                  <div className="line-numbers">
+                    {code.split("\n").map((_, index) => <span key={index}>{index + 1}</span>)}
+                  </div>
+                  <textarea
+                    value={code}
+                    onChange={(event) => setCode(event.target.value)}
+                    spellCheck="false"
+                    aria-label="Code editor"
+                    className="code-input"
+                  />
                 </div>
-              </div>
+              </section>
 
-              <div className="editor-toolbar">
-                <span className="window-dots">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <span className="file-name">
-                  {language === "python" ? "main.py" : "main.js"}
-                </span>
-                <span className="editor-mode">UTF-8</span>
-              </div>
-
-              <textarea
-                className="code-input"
-                value={code}
-                onChange={(event) => setCode(event.target.value)}
-                spellCheck="false"
-                aria-label="Code editor"
-                placeholder="Write your code here..."
-              />
-
-              <div className="editor-footer">
-                <span>{code.split("\n").length} lines</span>
-                <span>{code.length} characters</span>
-              </div>
-
-              <div className="editor-actions">
-                <div className="secondary-actions">
-                  <button className="button-secondary" onClick={clearEditor}>
-                    Clear
-                  </button>
-                  <button className="button-secondary" onClick={resetEditor}>
-                    Reset
-                  </button>
+              <section className="output-area" id="output">
+                <div className="output-titlebar">
+                  <strong><span>›_</span> Output</strong>
+                  <span className={`execution-status ${executionState === "Error" ? "error" : ""}`}>
+                    <i /> {executionState === "Completed" ? "Execution Successful" : executionState}
+                  </span>
                 </div>
-
-                <button
-                  className="run-button"
-                  onClick={runCode}
-                  disabled={isRunning}
-                >
-                  {isRunning ? "Running..." : "▶ Run Code"}
-                </button>
-              </div>
+                <pre className="output-content">{output}</pre>
+              </section>
             </div>
 
-            <div className="panel output-panel" id="output">
-              <div className="panel-header output-heading">
-                <div>
-                  <span className="panel-kicker">PROGRAM RESULTS</span>
-                  <h2>Execution Output</h2>
-                </div>
-                <span
-                  className={`execution-badge ${
-                    executionState === "Error" ? "error" : ""
-                  }`}
-                >
-                  {executionState}
-                </span>
+            <div className="workspace-footer">
+              <div className="execution-info">
+                <span>⚡ Execution Time: <b>—</b></span>
+                <span className="footer-divider" />
+                <span>◈ Memory: <b>—</b></span>
               </div>
-
-              <div className="console-window">
-                <div className="console-topbar">
-                  <span>TERMINAL</span>
-                  <span>● ● ●</span>
-                </div>
-                <pre>{output}</pre>
-              </div>
-
-              <div className="output-footer">
-                <span>
-                  <span className="status-dot online" />
-                  Console ready
-                </span>
-                <span>PolyglotMesh</span>
-              </div>
+              <button className="run-button" onClick={runCode} disabled={isRunning}>
+                {isRunning ? "◌ Running..." : "▶ Run Code"}
+              </button>
             </div>
           </section>
 
           <footer className="page-footer">
             <span>© 2026 PolyglotMesh</span>
-            <span>Build your ideas, one line at a time.</span>
+            <span>Build. Run. Explore.</span>
           </footer>
-        </section>
+        </div>
       </main>
     </div>
   );

@@ -23,7 +23,7 @@ Internship Project - Infotact Solutions
 
 
 
-\## Development Progress - 12 December 2026
+\## Development Progress 
 
 
 
@@ -58,4 +58,76 @@ Internship Project - Infotact Solutions
 \- Test code execution from the browser.
 
 \- Improve execution feedback and error handling.
+
+\## Development Update 
+
+
+
+\### Frontend Development
+
+PolyglotMesh uses React and Vite for its frontend application.
+
+
+
+Frontend technologies:
+
+\- React for component-based UI development.
+
+\- Vite for frontend development and build tooling.
+
+\- JavaScript and CSS for application functionality and styling.
+
+
+
+\### Backend Architecture
+
+The backend is developed using Java and Spring Boot.
+
+
+
+Main backend components:
+
+\- ExecutionController handles execution API requests.
+
+\- ExecutionService manages code execution.
+
+\- ExecutionValidator validates incoming requests.
+
+\- ExecutionRequest and ExecutionResponse represent API data.
+
+
+
+\### Code Execution
+
+The execution service uses GraalVM Polyglot to support Python and JavaScript.
+
+
+
+Security and reliability measures include:
+
+\- Input validation.
+
+\- Maximum code length restrictions.
+
+\- Bounded output and error streams.
+
+\- Restricted host access.
+
+\- Disabled file system and native access.
+
+
+
+\### Development Roadmap
+
+\- Complete frontend and backend integration.
+
+\- Test the execution API.
+
+\- Improve execution result presentation.
+
+\- Add better error and validation feedback.
+
+\- Perform end-to-end application testing.
+
+
 

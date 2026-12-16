@@ -1,0 +1,72 @@
+
+:root {
+  font-family: Inter, "Segoe UI", sans-serif;
+  color: #e8edff;
+  background: #090e1c;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 15% 0%, #172b50 0%, transparent 40%),
+    radial-gradient(ellipse at 90% 90%, #21183f 0%, transparent 35%),
+    #090e1c;
+}
+
+button, input, textarea, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.2);
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+textarea, input, select {
+  border: 1px solid #293653;
+  border-radius: 10px;
+  background: #111a2d;
+  color: #e8edff;
+  padding: 12px 14px;
+  transition: border-color 0.2s ease;
+}
+
+textarea:focus, input:focus, select:focus {
+  border-color: #5595ff;
+}
+
+::selection {
+  background: #315fbd;
+  color: white;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #344565;
+  border-radius: 10px;
+}
