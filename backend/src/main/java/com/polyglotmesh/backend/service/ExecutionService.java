@@ -11,14 +11,20 @@ import java.io.OutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 
 @Service
 public class ExecutionService {
 
     private static final Set<String> SUPPORTED_LANGUAGES =
-            Set.of("python", "js", "javascript");
+            Set.of("python", "js", "javascript", "java");
 
     private static final int MAX_CODE_LENGTH = 20_000;
     private static final int MAX_OUTPUT_SIZE = 16_384;
@@ -43,12 +49,16 @@ public class ExecutionService {
 
         if (!SUPPORTED_LANGUAGES.contains(selectedLanguage)) {
             throw new IllegalArgumentException(
-                    "Unsupported language. Use Python or JavaScript."
+                    "Unsupported language. Use Python, JavaScript or Java."
             );
         }
 
         if (selectedLanguage.equals("javascript")) {
             selectedLanguage = "js";
+        }
+
+        if (selectedLanguage.equals("java")) {
+            return executeJava(code);
         }
 
         BoundedOutputStream output =
@@ -77,8 +87,7 @@ public class ExecutionService {
 
             Value result = context.eval(selectedLanguage, code);
 
-            String consoleOutput =
-                    output.getText();
+            String consoleOutput = output.getText();
 
             if (output.isTruncated()) {
                 consoleOutput += "\n[Output truncated: size limit reached]";
@@ -107,6 +116,129 @@ public class ExecutionService {
             }
 
             return "Execution error: " + exception.getMessage();
+        }
+    }
+
+    private String executeJava(String code) {
+
+        Path tempDirectory = null;
+
+        try {
+            tempDirectory = Files.createTempDirectory("polyglotmesh-");
+
+            Path sourceFile = tempDirectory.resolve("Main.java");
+            Path outputFile = tempDirectory.resolve("output.txt");
+
+            Files.writeString(sourceFile, code, StandardCharsets.UTF_8);
+
+            boolean windows = System.getProperty("os.name")
+                    .toLowerCase(Locale.ROOT).contains("win");
+
+            String extension = windows ? ".exe" : "";
+
+            Path javaBin = Path.of(
+                    System.getProperty("java.home"), "bin"
+            );
+
+            String javac = javaBin.resolve("javac" + extension).toString();
+            String java = javaBin.resolve("java" + extension).toString();
+
+            // Compile Java source code.
+            Process compiler = new ProcessBuilder(
+                    javac,
+                    "-encoding", "UTF-8",
+                    "-d", tempDirectory.toString(),
+                    sourceFile.toString()
+            )
+                    .redirectErrorStream(true)
+                    .redirectOutput(outputFile.toFile())
+                    .start();
+
+            if (!compiler.waitFor(10, TimeUnit.SECONDS)) {
+                compiler.destroyForcibly();
+                return "Compilation timed out.";
+            }
+
+            String compilerOutput = readLimitedOutput(outputFile);
+
+            if (compiler.exitValue() != 0) {
+                return "Compilation error:\n" + compilerOutput;
+            }
+
+            // Run the compiled Java program.
+            Process program = new ProcessBuilder(
+                    java,
+                    "-cp", tempDirectory.toString(),
+                    "Main"
+            )
+                    .redirectErrorStream(true)
+                    .redirectOutput(outputFile.toFile())
+                    .start();
+
+            if (!program.waitFor(5, TimeUnit.SECONDS)) {
+                program.destroyForcibly();
+                return "Java execution timed out.";
+            }
+
+            String result = readLimitedOutput(outputFile);
+
+            if (program.exitValue() != 0) {
+                return "Execution error:\n" + result;
+            }
+
+            if (result.isBlank()) {
+                return "Code executed successfully. No output.";
+            }
+
+            return result;
+
+        } catch (Exception exception) {
+            return "Java execution error: " + exception.getMessage();
+
+        } finally {
+            if (tempDirectory != null) {
+                deleteTemporaryDirectory(tempDirectory);
+            }
+        }
+    }
+
+    private String readLimitedOutput(Path file) throws IOException {
+
+        if (!Files.exists(file)) {
+            return "";
+        }
+
+        try (var input = Files.newInputStream(file)) {
+            byte[] data = input.readNBytes(MAX_OUTPUT_SIZE + 1);
+
+            boolean truncated = data.length > MAX_OUTPUT_SIZE;
+
+            String result = new String(
+                    data, 0,
+                    Math.min(data.length, MAX_OUTPUT_SIZE),
+                    StandardCharsets.UTF_8
+            );
+
+            if (truncated) {
+                result += "\n[Output truncated: size limit reached]";
+            }
+
+            return result;
+        }
+    }
+
+    private void deleteTemporaryDirectory(Path directory) {
+        try (Stream<Path> paths = Files.walk(directory)) {
+            paths.sorted(Comparator.reverseOrder())
+                    .forEach(path -> {
+                        try {
+                            Files.deleteIfExists(path);
+                        } catch (IOException ignored) {
+                            // Continue cleanup.
+                        }
+                    });
+        } catch (IOException ignored) {
+            // Cleanup failure.
         }
     }
 
