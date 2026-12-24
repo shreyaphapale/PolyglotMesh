@@ -8,6 +8,9 @@ import com.polyglotmesh.backend.validation.ExecutionValidator;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Locale;
+
+@CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping("/api")
 public class ExecutionController {
@@ -26,7 +29,9 @@ public class ExecutionController {
 
         if (validationError != null) {
             return ResponseEntity.badRequest().body(
-                new ExecutionResponse(null, validationError, false, 0)
+                new ExecutionResponse(
+                    null, validationError, false, 0
+                )
             );
         }
 
@@ -41,8 +46,18 @@ public class ExecutionController {
             long executionTimeMs =
                 (System.nanoTime() - startTime) / 1_000_000;
 
+            if (isExecutionError(output)) {
+                return ResponseEntity.ok(
+                    new ExecutionResponse(
+                        null, output, false, executionTimeMs
+                    )
+                );
+            }
+
             return ResponseEntity.ok(
-                new ExecutionResponse(output, null, true, executionTimeMs)
+                new ExecutionResponse(
+                    output, null, true, executionTimeMs
+                )
             );
 
         } catch (Exception e) {
@@ -56,5 +71,20 @@ public class ExecutionController {
                 )
             );
         }
+    }
+
+    private boolean isExecutionError(String output) {
+
+        if (output == null) {
+            return false;
+        }
+
+        String message = output.toLowerCase(Locale.ROOT);
+
+        return message.startsWith("compilation error:")
+                || message.startsWith("execution error:")
+                || message.startsWith("java execution error:")
+                || message.startsWith("compilation timed out.")
+                || message.startsWith("java execution timed out.");
     }
 }

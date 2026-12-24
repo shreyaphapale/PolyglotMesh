@@ -154,10 +154,11 @@ public class ExecutionService {
                     .redirectOutput(outputFile.toFile())
                     .start();
 
-            if (!compiler.waitFor(10, TimeUnit.SECONDS)) {
-                compiler.destroyForcibly();
-                return "Compilation timed out.";
-            }
+            if (!compiler.waitFor(30, TimeUnit.SECONDS)) {
+    compiler.destroyForcibly();
+    compiler.waitFor(2, TimeUnit.SECONDS);
+    return "Java compilation timed out after 30 seconds.";
+}
 
             String compilerOutput = readLimitedOutput(outputFile);
 
@@ -175,11 +176,11 @@ public class ExecutionService {
                     .redirectOutput(outputFile.toFile())
                     .start();
 
-            if (!program.waitFor(5, TimeUnit.SECONDS)) {
-                program.destroyForcibly();
-                return "Java execution timed out.";
-            }
-
+            if (!program.waitFor(10, TimeUnit.SECONDS)) {
+    program.destroyForcibly();
+    program.waitFor(2, TimeUnit.SECONDS);
+    return "Java execution timed out after 10 seconds.";
+}
             String result = readLimitedOutput(outputFile);
 
             if (program.exitValue() != 0) {
